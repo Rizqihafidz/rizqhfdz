@@ -76,6 +76,8 @@ async function main() {
         metaPlatform: project.metadata.platform,
         metaStatus: project.metadata.status,
         metaStatusColor: project.metadata.statusColor,
+        showOnHome: project.showOnHome,
+        homeOrder: project.homeOrder,
         gallery: {
           create: project.gallery.map((g, i) => ({
             src: g.src,

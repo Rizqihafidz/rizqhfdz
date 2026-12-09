@@ -26,6 +26,8 @@ const emptyForm: ProjectFormData = {
   githubUrl: '',
   hasPublication: false,
   publicationUrl: '',
+  showOnHome: false,
+  homeOrder: 0,
 }
 
 interface Props {
@@ -423,6 +425,35 @@ export default function ProjectForm({ initialData, editSlug }: Props) {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Home page */}
+      <div className={sectionClass}>
+        <h2 className="text-lg font-bold">Home Page</h2>
+        <label className="flex items-center gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.showOnHome}
+            onChange={(e) => set('showOnHome', e.target.checked)}
+            className="w-5 h-5 rounded border-slate-300 text-primary focus:ring-primary"
+          />
+          <span className="text-sm font-medium">Show on the home page (in the project ring)</span>
+        </label>
+        {form.showOnHome && (
+          <div>
+            <label htmlFor="homeOrder" className="block text-sm font-medium mb-1">Order in the ring</label>
+            <input
+              id="homeOrder"
+              type="number"
+              min={0}
+              max={99}
+              value={form.homeOrder}
+              onChange={(e) => set('homeOrder', Math.max(0, Math.min(99, Math.round(Number(e.target.value) || 0))))}
+              className={`${inputClass} max-w-40`}
+            />
+            <p className="text-xs text-slate-400 mt-1">Lower numbers come first. The first gallery image is the card.</p>
+          </div>
+        )}
       </div>
 
       {/* Actions */}
