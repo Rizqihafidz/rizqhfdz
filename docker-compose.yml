@@ -1,6 +1,7 @@
 services:
   db:
-    image: postgres:16-alpine
+    # the same major version as the live database (Dokploy runs postgres:18)
+    image: postgres:18-alpine
     restart: unless-stopped
     ports:
       - "5432:5432"
@@ -9,7 +10,8 @@ services:
       POSTGRES_PASSWORD: portfolio_pass
       POSTGRES_DB: portfolio
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # Postgres 18 images keep their data under /var/lib/postgresql/18/docker
+      - pgdata18:/var/lib/postgresql
 
 volumes:
-  pgdata:
+  pgdata18:
