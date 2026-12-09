@@ -9,7 +9,7 @@ export default function Hero() {
       </h1>
       <div className="copy role" data-a="-1" data-b=".5">
         <p>{hero.subtitle}</p>
-        <a className="btn" href={site.cv.href}>{site.cv.label}</a>
+        <a className="btn" href={site.cv.href} download>{site.cv.label}</a>
       </div>
     </section>
   )

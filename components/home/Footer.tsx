@@ -3,13 +3,15 @@ import Emblem from './Emblem'
 import { Clock, CopyButton } from './FooterParts'
 
 // The book's back cover: who, where, every section and every link.
-export default function Footer() {
+// home: on the home page the links jump within the page; elsewhere they lead back to it.
+export default function Footer({ home = true }: { home?: boolean }) {
+  const at = home ? '' : '/'
   return (
     <footer className="foot">
       <div className="cover">
         <Emblem className="mark-big" />
         <div className="me">
-          <a className="name" href="#hero">{site.mark}</a>
+          <a className="name" href={home ? '#hero' : '/'}>{site.mark}</a>
           <p>{site.name}<br />{site.place}.<Clock zone={site.timeZone} /></p>
           <a className="mail" href={`mailto:${site.email}`}>{site.email}</a>
           <CopyButton text={site.email} label="Copy email" />
@@ -17,7 +19,7 @@ export default function Footer() {
         <nav aria-labelledby="foot-explore">
           <h2 id="foot-explore">Explore</h2>
           <ul className="cols">
-            {sections.map((s) => <li key={s.id}><a href={`#${s.id}`}>{s.label}</a></li>)}
+            {sections.map((s) => <li key={s.id}><a href={`${at}#${s.id}`}>{s.label}</a></li>)}
           </ul>
         </nav>
         <div>
@@ -28,13 +30,12 @@ export default function Footer() {
             ))}
             <li><a href={site.itch} target="_blank" rel="noopener noreferrer">itch.io</a></li>
             <li><CopyButton text={site.discord} label={`Discord: ${site.discord}`} aria={`Discord: copy my username, ${site.discord}`} /></li>
-            <li><a href={site.cv.href}>{site.cv.long}</a></li>
-            <li><a href={site.cvId.href} hrefLang="id">{site.cvId.long}</a></li>
+            <li><a href={site.cv.href} download>{site.cv.label}</a></li>
           </ul>
         </div>
         <p className="end">
           <span>© {new Date().getFullYear()} {site.name}</span>
-          <a href="#hero">Back to the top</a>
+          <a href={home ? '#hero' : '#top'}>Back to the top</a>
         </p>
       </div>
     </footer>

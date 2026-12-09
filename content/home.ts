@@ -37,9 +37,8 @@ export const site = {
   email: 'rizqimaulanahafidz156@gmail.com',
   /** for search engines; the same place as above */
   address: { locality: 'Jakarta', country: 'ID' },
-  /** the CV files are uploaded in the admin (Profile). label = the hero button, short = the menu, long = the footer */
-  cv: { label: 'Download CV', short: 'CV (EN)', long: 'CV in English', href: '/api/resume?lang=en' },
-  cvId: { short: 'CV (ID)', long: 'CV in Bahasa Indonesia', href: '/api/resume?lang=id' },
+  /** the December 2026 CV, a file in public/cv. English only for now. label = the hero button and footer, short = the menu */
+  cv: { label: 'Download CV', short: 'CV', href: '/cv/Rizqi_Maulana_Hafidz_CV.pdf' },
   /** the picture shown when a link to the site is shared: app/opengraph-image.jpg (its alt text is also in opengraph-image.alt.txt) */
   share: { url: '/opengraph-image.jpg', width: 1200, height: 630, alt: 'Rizqi Maulana Hafidz, a 3D figure standing on a floating grassy island in the sky, holding a book. Text: I build mobile and web apps, from the first interview to the live release.' },
   social: [
@@ -83,7 +82,6 @@ export const about: { title: string; items: Titled[] } = {
 export const jobs: Job[] = [
   {
     title: 'Junior Mobile Developer Intern',
-    // TODO(rizqi): permission from Suitmedia to describe this work on a public page
     company: 'Suitmedia',
     what: 'Digital agency in Jakarta',
     when: 'August 2026 to now',
@@ -92,7 +90,7 @@ export const jobs: Job[] = [
       'Rebuilt the company’s Android starter project in Jetpack Compose, with offline paging and 67 unit tests.',
       'Found print jobs that failed silently in a Flutter insurance app. My analysis set the team’s fix.',
     ],
-    logo: '', // TODO(rizqi): logo file, and permission to show it
+    logo: '/logos/suitmedia.png',
     sketch: [
       { d: 'M112 40h116a16 16 0 0 1 16 16v228a16 16 0 0 1-16 16H112a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16Z', i: 0, fill: true },
       { d: 'M96 76h148M96 258h148M160 279h20', i: 2 },
@@ -103,7 +101,6 @@ export const jobs: Job[] = [
   },
   {
     title: 'Internal Tools Developer',
-    // TODO(rizqi): confirm the internship contract's IP clause allows BuanaBooks to be shown
     company: 'Hafidz Buana Abadi',
     what: 'Plywood manufacturer in Tulungagung, 130+ employees',
     when: 'February to August 2026, part-time',
@@ -112,7 +109,7 @@ export const jobs: Job[] = [
       'Designed it from interviews with non-technical staff.',
       'It covers 6 daily transaction types, with a history of corrections.',
     ],
-    logo: '', // TODO(rizqi): logo file
+    logo: '/logos/hba.png',
     sketch: [
       { d: 'M40 250 170 205 300 250 170 298Z', i: 0, fill: true },
       { d: 'M40 250v14l130 48 130-48v-14M40 268v14l130 48 130-48v-14M40 286v14l130 48 130-48v-14', i: 2 },
@@ -124,12 +121,11 @@ export const jobs: Job[] = [
   },
   {
     title: 'Freelance Web Developer',
-    // TODO(rizqi): confirm the law firm is fine with being mentioned, without its name
     company: 'Self-employed',
     what: 'Remote',
     when: 'January to August 2026',
     points: [
-      'Took a law firm’s website from brief to live domain in two weeks.',
+      'Took the website of Legel & Co, a corporate law firm, from brief to live domain in two weeks.',
       'Self-hosted rizqidev.com on a VPS with Docker, with the admin login written from scratch.',
     ],
     logo: 'seal',
