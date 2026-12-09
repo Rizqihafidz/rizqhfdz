@@ -1,0 +1,55 @@
+import type { Metadata } from 'next'
+import { prisma } from '@/lib/prisma'
+import { site, hero } from '@/content/home'
+import Header from '@/components/home/Header'
+import Hero from '@/components/home/Hero'
+import About from '@/components/home/About'
+import Experience from '@/components/home/Experience'
+import Skills from '@/components/home/Skills'
+import Services from '@/components/home/Services'
+import Projects, { type RingProject } from '@/components/home/Projects'
+import Contact from '@/components/home/Contact'
+import Footer from '@/components/home/Footer'
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: { absolute: `${site.name} | ${site.role}` },
+  description: hero.subtitle,
+  keywords: [site.name, site.mark, site.role],
+  openGraph: { title: `${site.name} | ${site.role}`, description: hero.subtitle, type: 'website' },
+}
+
+// The projects switched on for the home page in the admin. The page still renders if the database is down.
+async function ringProjects(): Promise<RingProject[]> {
+  try {
+    const rows = await prisma.project.findMany({
+      where: { showOnHome: true },
+      orderBy: [{ homeOrder: 'asc' }, { createdAt: 'desc' }],
+      select: { slug: true, title: true, shortDescription: true, cardImage: true, techStack: true },
+    })
+    return rows
+  } catch (error) {
+    console.error('Home page: could not load projects', error)
+    return []
+  }
+}
+
+export default async function HomePage() {
+  const ring = await ringProjects()
+  return (
+    <>
+      <Header />
+      <main>
+        <Hero />
+        <About />
+        <Experience />
+        <Skills />
+        <Services />
+        <Projects items={ring} />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  )
+}

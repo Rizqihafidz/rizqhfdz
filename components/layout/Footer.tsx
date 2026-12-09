@@ -4,10 +4,10 @@ import MaterialIcon from "@/components/ui/MaterialIcon";
 import BackToTop from "@/components/layout/BackToTop";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/#home" },
+  { label: "Home", href: "/#hero" },
   { label: "About", href: "/#about" },
   { label: "Projects", href: "/#projects" },
-  { label: "Skills", href: "/#tech" },
+  { label: "Skills", href: "/#skills" },
   { label: "Contact", href: "/#contact" },
 ];
 

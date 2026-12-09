@@ -7,16 +7,16 @@ import MaterialIcon from '@/components/ui/MaterialIcon'
 import CvDownloadButton from '@/components/layout/CvDownloadButton'
 
 const NAV_LINKS = [
-    { label: 'Home', href: 'home' },
+    { label: 'Home', href: 'hero' },
     { label: 'About', href: 'about' },
     { label: 'Projects', href: 'projects' },
-    { label: 'Skills', href: 'tech' },
+    { label: 'Skills', href: 'skills' },
     { label: 'Contact', href: 'contact' },
 ]
 
 export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false)
-    const [activeSection, setActiveSection] = useState('home')
+    const [activeSection, setActiveSection] = useState('hero')
     const [scrollProgress, setScrollProgress] = useState(0)
     const pathname = usePathname()
     const isHome = pathname === '/'
