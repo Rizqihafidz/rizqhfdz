@@ -28,7 +28,8 @@ export default function Footer() {
             ))}
             <li><a href={site.itch} target="_blank" rel="noopener noreferrer">itch.io</a></li>
             <li><CopyButton text={site.discord} label={`Discord: ${site.discord}`} aria={`Discord: copy my username, ${site.discord}`} /></li>
-            <li><a href={site.cv.href}>{site.cv.label}</a></li>
+            <li><a href={site.cv.href}>{site.cv.long}</a></li>
+            <li><a href={site.cvId.href} hrefLang="id">{site.cvId.long}</a></li>
           </ul>
         </div>
         <p className="end">

@@ -15,11 +15,23 @@ import Stage from '@/components/home/Stage'
 
 export const dynamic = 'force-dynamic'
 
+// The share card and description come from the root layout; this page adds its address and the facts search engines read about the person
 export const metadata: Metadata = {
   title: { absolute: `${site.name} | ${site.role}` },
   description: hero.subtitle,
   keywords: [site.name, site.mark, site.role],
-  openGraph: { title: `${site.name} | ${site.role}`, description: hero.subtitle, type: 'website' },
+  alternates: { canonical: '/' },
+}
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  alternateName: site.mark,
+  jobTitle: site.role,
+  url: site.url,
+  address: { '@type': 'PostalAddress', addressLocality: site.address.locality, addressCountry: site.address.country },
+  sameAs: [...site.social.map((l) => l.href), site.itch],
 }
 
 // The projects switched on for the home page in the admin. The page still renders if the database is down.
@@ -42,6 +54,7 @@ export default async function HomePage() {
   const stage = ring.map((p) => ({ title: p.title, tools: p.techStack.slice(0, 3).join(', '), image: p.cardImage }))
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }} />
       <Loader />
       <Stage projects={stage} />
       <Header />

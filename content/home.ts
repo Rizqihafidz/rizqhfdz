@@ -30,10 +30,18 @@ export const site = {
   name: 'Rizqi Maulana Hafidz',
   mark: 'Rizqidev',
   role: 'Software Engineer',
+  /** the live address, for links in search results and shared previews */
+  url: 'https://rizqidev.com',
   place: 'Jakarta, Indonesia',
   timeZone: 'Asia/Jakarta',
   email: 'rizqimaulanahafidz156@gmail.com',
-  cv: { label: 'Download CV', href: '/api/resume?lang=en' },
+  /** for search engines; the same place as above */
+  address: { locality: 'Jakarta', country: 'ID' },
+  /** the CV files are uploaded in the admin (Profile). label = the hero button, short = the menu, long = the footer */
+  cv: { label: 'Download CV', short: 'CV (EN)', long: 'CV in English', href: '/api/resume?lang=en' },
+  cvId: { short: 'CV (ID)', long: 'CV in Bahasa Indonesia', href: '/api/resume?lang=id' },
+  /** the picture shown when a link to the site is shared: app/opengraph-image.jpg (its alt text is also in opengraph-image.alt.txt) */
+  share: { url: '/opengraph-image.jpg', width: 1200, height: 630, alt: 'Rizqi Maulana Hafidz, a 3D figure standing on a floating grassy island in the sky, holding a book. Text: I build mobile and web apps, from the first interview to the live release.' },
   social: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/qimau' },
     { label: 'GitHub', href: 'https://github.com/Rizqihafidz' },

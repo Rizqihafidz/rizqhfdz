@@ -1,14 +1,18 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
+import { site } from '@/content/home'
 import { serializeProject, projectInclude } from '@/lib/project-serialize'
 import MaterialIcon from '@/components/ui/MaterialIcon'
 import ProjectCard from '@/components/ui/ProjectCard'
 
+const description = 'Browse through all of my projects — game development, web development, and more.'
+
 export const metadata: Metadata = {
   title: 'All Projects',
-  description:
-    'Browse through all of my projects — game development, web development, and more.',
+  description,
+  // its own title on shared links; the image and site name stay the site's
+  openGraph: { title: 'All Projects | Rizqi M.H.', description, siteName: site.mark, locale: 'en_US', type: 'website', images: [site.share] },
 }
 
 export const dynamic = 'force-dynamic'

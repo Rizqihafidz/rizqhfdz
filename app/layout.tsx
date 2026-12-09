@@ -1,25 +1,31 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
+import { site, hero } from '@/content/home'
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
 })
 
+// The whole site's defaults. The share image and the icons are the files next to this one (opengraph-image.jpg, icon.png, apple-icon.png).
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: {
-    default: 'Rizqi Maulana Hafidz | Portfolio',
+    default: `${site.name} | ${site.role}`,
     template: '%s | Rizqi M.H.',
   },
-  description: 'Game Developer & Designer Portfolio - Unity, C#, Game Design',
-  keywords: ['Game Developer', 'Game Designer', 'Unity', 'C#', 'Portfolio'],
-  authors: [{ name: 'Rizqi Maulana Hafidz' }],
+  description: hero.subtitle,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
   openGraph: {
-    title: 'Rizqi Maulana Hafidz | Portfolio',
-    description: 'Game Developer & Designer Portfolio',
+    title: `${site.name} | ${site.role}`,
+    description: hero.subtitle,
+    siteName: site.mark,
+    locale: 'en_US',
     type: 'website',
   },
+  twitter: { card: 'summary_large_image' },
 }
 
 export default function RootLayout({

@@ -17,7 +17,8 @@ export default function Header() {
           {site.social.map((l) => (
             <li key={l.label}><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a></li>
           ))}
-          <li><a href={site.cv.href}>CV</a></li>
+          <li><a href={site.cv.href}>{site.cv.short}</a></li>
+          <li><a href={site.cvId.href} hrefLang="id">{site.cvId.short}</a></li>
         </ul>
       </Menu>
     </header>
