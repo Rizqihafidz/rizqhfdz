@@ -10,6 +10,8 @@ const strokes = (list) => list.map((s) => `<path pathLength="1" class="${s.fill 
  * @param {{ root: HTMLElement, jobs: any[], projects: { title: string, tools: string, image: string }[], rest: { title: string, tools: string, sketch: any[] }, signal: AbortSignal }} o
  * @returns {Promise<() => void>} dispose
  */
+// module level, so it survives client-side returns: only the first start in a page load may reset the story after a reload
+let booted = false;
 export async function start({ root, jobs, projects, rest, signal }) {
 const $ = (id) => document.getElementById(id), reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const JOBS = jobs.map(toJob), PROJECTS = [...projects.map((p) => ({ t: p.title, s: p.tools, img: p.image, a: '' })), { t: rest.title, s: rest.tools, a: strokes(rest.sketch) }];
@@ -100,8 +102,10 @@ const slope = PATH.map((q, i) => { if (!i || i === PATH.length - 1) return 0; co
 const story = (p) => { let i = 0; while (i < PATH.length - 2 && p > PATH[i + 1][0]) i++; const [x0, y0] = PATH[i], [x1, y1] = PATH[i + 1], h = x1 - x0, u = clamp((p - x0) / h), a = slope[i] * h, b = slope[i + 1] * h; return y0 + u * (a + u * (3 * (y1 - y0) - 2 * a - b + u * (a + b - 2 * (y1 - y0)))); };
 
 let single = false, portrait = false, frames = [], cardPx = 600, ringAt = [0.8, 0.12, 1]; const wheel = { x: 0, v: 0, goal: null, wait: 0, stop: false, over: false, grab: null };
+// the canvases are 100lvh tall (CSS), so a phone's browser bar sliding in and out does not resize them
+const view = { w: innerWidth, h: innerHeight };
 function fit() {
-  const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2)); renderer.setSize(w, h, false); world.resize(w, h, devicePixelRatio);
+  const w = $('stage').clientWidth || innerWidth, h = $('stage').clientHeight || innerHeight; view.w = w; view.h = h; renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2)); renderer.setSize(w, h, false); world.resize(w, h, devicePixelRatio);
   cam.aspect = w / h; portrait = w / h < 0.9; single = w / h < 1.05; root.classList.toggle('single', single);
   const tan = Math.tan(cam.fov * PI / 360), dist = Math.max((cH / (1 - (single ? 190 : 140) / h)) / 2 / tan, (single ? W * 1.06 : W * 2.12) / 2 / (tan * cam.aspect));
   frames = KEYS.map((k, i) => {
@@ -162,7 +166,7 @@ function pose(p, now) {
   props.spin(ss(10.3, 11, t) * (1 - ss(11.05, 11.6, t)), wheel.x, ...ringAt);
   // camera, with a slight drift that follows the scroll
   const sway = 0.075 * Math.sin(p * 1.05) * (1 - ss(2.2, 3.4, t) * (1 - ss(6.3, 7, t))) * (1 - ss(13.8, 14.6, p)); cam.position.copy(V(k.cp).sub(V(k.ct)).applyAxisAngle(v3(0, 1, 0), sway).add(V(k.ct))); cam.up.set(...k.cu2); cam.lookAt(...k.ct);
-  const w = innerWidth, h = innerHeight; cam.setViewOffset(w, h, -k.sh[0] * w, k.sh[1] * h, w, h); cam.updateMatrixWorld();
+  const { w, h } = view; cam.setViewOffset(w, h, -k.sh[0] * w, k.sh[1] * h, w, h); cam.updateMatrixWorld();
   fig.headVisible(!(cam5 > 0.62)); world.sun.shadow.intensity = 1 - ss(0.5, 0.85, cam5);
   world.update(t, p, sec, { fly: k.fly[0], spark: k.spk[0] * (1 - 0.7 * cam5), blue: k.mb[0], near: ss(0.2, 0.6, cam5) });
   return { t, u, pi, pf, flip, cam5 };
@@ -192,7 +196,7 @@ function roll(dt, now) {
 on(drag, 'pointerdown', (e) => { if (e.button) return; drag.setPointerCapture(e.pointerId); wheel.grab = { x: e.clientX, t: e.timeStamp, far: 0 }; wheel.goal = null; wheel.v = 0; });
 on(drag, 'pointermove', (e) => { const g = wheel.grab; if (!g) return; const d = (e.clientX - g.x) / cardPx, dt = Math.max(4, e.timeStamp - g.t) / 1000; g.far += Math.abs(e.clientX - g.x); wheel.x -= d; wheel.v += (clamp(-d / dt, -5, 5) - wheel.v) * 0.35; g.x = e.clientX; g.t = e.timeStamp; });
 const drop = (e) => { const g = wheel.grab; if (!g) return; wheel.grab = null; if (e.timeStamp - g.t > 90) wheel.v = 0;
-  if (e.type === 'pointerup' && g.far < 6) { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const h = r.intersectObjects(props.cards.map((c) => c.o))[0]; if (h) wheel.goal = toCard(props.cards.findIndex((c) => c.o === h.object.parent)); } };
+  if (e.type === 'pointerup' && g.far < 6) { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2), cam); const h = r.intersectObjects(props.cards.map((c) => c.o))[0]; if (h) wheel.goal = toCard(props.cards.findIndex((c) => c.o === h.object.parent)); } };
 on(drag, 'pointerup', drop); on(drag, 'pointercancel', drop);
 for (const [id, d] of [['prev', -1], ['next', 1]]) on($(id), 'click', () => { wheel.goal = Math.round(wheel.goal ?? wheel.x) + d; });
 on($('stop'), 'click', () => { wheel.stop = !wheel.stop; $('stop').textContent = wheel.stop ? 'Spin' : 'Stop'; });
@@ -208,7 +212,8 @@ for (const [ev, v] of [['pointerenter', true], ['pointerleave', false], ['focusi
 
 // ---------- scrolling ----------
 let p = 0, last = performance.now(), drawn = -1, lastDraw = 0, force = true, held = null, skip = 0;
-const track = $('track'), span = () => Math.max(1, track.offsetHeight - innerHeight), want = () => clamp(scrollY / span()) * END, toY = (q) => q / END * span();
+// one screen of story = one svh (the track is (END + 1) * 100svh), not innerHeight: on phones innerHeight changes as the browser bar slides, and the story would jump
+const track = $('track'), span = () => Math.max(1, track.offsetHeight * END / (END + 1)), want = () => clamp(scrollY / span()) * END, toY = (q) => q / END * span();
 function go(q) { // near: just scroll. Far: a quick cut to dark, so the whole story does not rush past
   if (Math.abs(q - p) < 2.2) { scrollTo({ top: toY(q), behavior: 'instant' }); return; }
   $('fade').classList.add('on'); setTimeout(() => { if (dead) return; scrollTo({ top: toY(q), behavior: 'instant' }); p = want(); force = true; requestAnimationFrame(() => requestAnimationFrame(() => $('fade')?.classList.remove('on'))); }, 230);
@@ -224,13 +229,17 @@ function tick(now) {
   if (!document.hidden && (!still || force || ring || now - lastDraw > 14)) { const s = pose(p, now); if (!still || force) text(p, s); else if (ring) details(s); if (force || s.u < 0.2 || ++skip % 2 === 0) world.draw(cam, s.cam5 < 0.5); renderer.render(scene, cam); drawn = p; lastDraw = now; force = false; }
   if (!dead) raf = requestAnimationFrame(tick);
 }
-started = true; root.classList.add('js'); track.style.height = `${(END + 1) * 100}svh`; fit(); let ww = innerWidth, wh = innerHeight; on(window, 'resize', () => { const q = p; fit(); force = true; if (innerWidth !== ww || Math.abs(innerHeight - wh) > 160) scrollTo({ top: toY(q), behavior: 'instant' }); ww = innerWidth; wh = innerHeight; }); // stay at the same place in the story
+started = true; root.classList.add('js'); track.style.height = `${(END + 1) * 100}svh`; fit(); let ww = innerWidth, wh = $('stage').clientHeight; on(window, 'resize', () => { const h = $('stage').clientHeight; if (innerWidth === ww && h === wh) return; const q = p; fit(); force = true; scrollTo({ top: toY(q), behavior: 'instant' }); ww = innerWidth; wh = h; }); // a real resize (not the browser bar): refit and stay at the same place in the story
 // draw each scene once so nothing stalls later. It is the slowest part of starting (about 0.9 s on a fast desktop), so the shaders compile in the background where the browser can,
 // and the browser gets a frame between the drawings: the loader's ring keeps turning instead of freezing
 const breathe = () => new Promise((r) => { const t = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 0); }); }); // a frame, or 60 ms in a hidden tab
 pose(0, 0); try { await renderer.compileAsync(scene, cam); } catch { /* compiled on first draw instead */ } if (dead) return dispose;
 for (const q of [0, 4.3, 5.5, 12.6, 14.4, 15.9]) { pose(q, 0); world.draw(cam, true); renderer.render(scene, cam); await breathe(); if (dead) return dispose; } leaves.forEach((l) => bend(l, 1.5, 1)); renderer.render(scene, cam); // draw each scene once so nothing stalls later
-if (location.hash.slice(1) in SPOT) scrollTo({ top: toY(SPOT[location.hash.slice(1)]), behavior: 'instant' });
+// a reload starts at the hero, even if the browser kept the scroll position or the address has a #section; the back button and links to a section keep theirs
+const first = !booted; booted = true;
+const nav = performance.getEntriesByType('navigation')[0], reloadedHere = first && nav?.type === 'reload' && new URL(nav.name).pathname === location.pathname; // the reload was of this page, not of a project page the visitor came from
+if (reloadedHere) { if (location.hash) history.replaceState(null, '', location.pathname + location.search); scrollTo({ top: 0, behavior: 'instant' }); } // null: Next.js keeps its own state and its copy of the address
+else if (location.hash.slice(1) in SPOT) scrollTo({ top: toY(SPOT[location.hash.slice(1)]), behavior: 'instant' });
 loaded('warm'); p = want(); if (root.classList.contains('nogl')) { root.classList.remove('js'); hideLoader(); dispose(); return () => {}; }
 if (process.env.NODE_ENV !== 'production') window.__home = { get p() { return p; }, get t() { return story(p); }, set(q) { held = q; p = q ?? p; force = true; }, story, wheel, THREE, fig, cam, scene, renderer, pose, world, props, man };
 raf = requestAnimationFrame(tick); requestAnimationFrame(() => requestAnimationFrame(reveal)); // show the scene once its first frame is drawn
