@@ -25,9 +25,9 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) =
 
 // ---------- loading: each finished part moves the ring. The number glides, so it never jumps ----------
 const STEPS = { code: [22, 'Opening the spellbook'], fonts: [8, ''], figure: [40, 'Forging the sword'], hilt: [12, 'Building the model kit'], kit: [8, 'Raising the islands'], warm: [10, 'Lighting the sky'] }; let have = 0, shown = 0, loading = true;
-const loaded = (k) => { if (dead) return; have += STEPS[k][0]; if (STEPS[k][1]) $('lmsg').textContent = STEPS[k][1]; $('lbar').setAttribute('aria-valuenow', have); };
+const loaded = (k) => { if (dead) return; have += STEPS[k][0]; const m = $('lmsg'); if (m && STEPS[k][1]) m.textContent = STEPS[k][1]; $('lbar')?.setAttribute('aria-valuenow', have); }; // the loader may be gone already (the visitor chose the plain page)
 (function ring() { if (dead || !loading || !$('loader')) return; shown += (have - shown) * 0.12 + (shown < have + 6 ? 0.02 : 0); shown = Math.min(shown, 99); $('pct').textContent = Math.floor(shown) + '%'; $('loader').style.setProperty('--k', shown / 100); requestAnimationFrame(ring); })();
-const reveal = () => { if (dead) return; loading = false; $('pct').textContent = '100%'; $('loader').style.setProperty('--k', 1); setTimeout(() => { $('loader')?.classList.add('done'); setTimeout(() => $('loader')?.remove(), 1000); }, 180); };
+const reveal = () => { if (dead) return; loading = false; const l = $('loader'); if (!l) return; $('pct').textContent = '100%'; l.style.setProperty('--k', 1); setTimeout(() => { $('loader')?.classList.add('done'); setTimeout(() => $('loader')?.remove(), 1000); }, 180); };
 
 function fail(e) { loading = false; dispose(); $('loader')?.remove(); if (root.classList.contains('nogl') && !e) return; root.classList.add('nogl'); root.classList.remove('js'); $('load').textContent = 'The 3D scene could not start in this browser, so here is the plain version.'; throw e || new Error('no 3D'); }
 let scene, renderer, world, THREE, makeWorld, makeProps, grp, makeFigure, makeHilt, makeKit, frame, curl, makeReading, strapTurn;
