@@ -43,6 +43,8 @@ export async function POST(request: Request) {
         const { error } = await resend.emails.send({
             from: 'onboarding@resend.dev',
             to: 'rizqimaulanahafidz156@gmail.com',
+            // Reply in the mail app goes straight to the visitor
+            replyTo: result.data.email.trim(),
             subject: `Portfolio Contact: New message from ${name}`,
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
