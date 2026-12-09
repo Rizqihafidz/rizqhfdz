@@ -6,6 +6,8 @@ import { site, hero } from '@/content/home'
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
+  // only the admin and the login use Inter; not preloaded, so the public pages do not download it
+  preload: false,
 })
 
 // The whole site's defaults. The share image and the icons are the files next to this one (opengraph-image.jpg, icon.png, apple-icon.png).
@@ -35,12 +37,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} dark`}>
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
-        />
-      </head>
       <body className="bg-background-dark text-white min-h-screen font-display">
         {children}
       </body>
