@@ -4,8 +4,17 @@ import { decodeDataUrl } from '@/lib/project-images'
 
 // Sends one project picture from the database as an image file (see lib/project-images.ts).
 // The address carries ?v=<updatedAt>, so the browser may keep it for a year.
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string; which: string }> }) {
+// Any other v is sent to the current address after a small lookup, so made-up values cannot make the server load and decode a picture again and again.
+export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string; which: string }> }) {
   const { slug, which } = await params
+  if (which !== 'card' && which !== 'hero' && !/^g\d{1,3}$/.test(which)) return new NextResponse('Not found', { status: 404 })
+  const project = await prisma.project.findUnique({ where: { slug }, select: { updatedAt: true } })
+  if (!project) return new NextResponse('Not found', { status: 404 })
+  const v = String(project.updatedAt.getTime())
+  if (req.nextUrl.searchParams.get('v') !== v) {
+    // a relative Location: behind the VPS's proxy the server may see its own origin as http
+    return new NextResponse(null, { status: 307, headers: { Location: `${req.nextUrl.pathname}?v=${v}`, 'Cache-Control': 'no-store' } })
+  }
   let value: string | undefined
 
   if (which === 'card' || which === 'hero') {
