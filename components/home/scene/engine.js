@@ -25,11 +25,11 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) =
 
 // ---------- loading: each finished part moves the ring. The number glides, so it never jumps ----------
 // The loader is React's element, so it is hidden (class done + hidden), never removed: React removes it itself when the page goes.
-const hideLoader = () => { const l = $('loader'); if (l) { l.classList.add('done'); l.hidden = true; } };
+const hideLoader = () => { const l = $('loader'); if (l) { l.classList.add('done'); l.inert = true; l.hidden = true; } };
 const STEPS = { code: [22, 'Opening the spellbook'], fonts: [8, ''], figure: [40, 'Forging the sword'], hilt: [12, 'Building the model kit'], kit: [8, 'Raising the islands'], warm: [10, 'Lighting the sky'] }; let have = 0, shown = 0, loading = true;
 const loaded = (k) => { if (dead) return; have += STEPS[k][0]; const m = $('lmsg'); if (m && STEPS[k][1]) m.textContent = STEPS[k][1]; $('lbar')?.setAttribute('aria-valuenow', have); }; // the loader may be gone already (the visitor chose the plain page)
 (function ring() { if (dead || !loading || !$('loader') || $('loader').hidden) return; shown += (have - shown) * 0.12 + (shown < have + 6 ? 0.02 : 0); shown = Math.min(shown, 99); $('pct').textContent = Math.floor(shown) + '%'; $('loader').style.setProperty('--k', shown / 100); requestAnimationFrame(ring); })();
-const reveal = () => { if (dead) return; loading = false; const l = $('loader'); if (!l || l.hidden) return; $('pct').textContent = '100%'; l.style.setProperty('--k', 1); setTimeout(() => { $('loader')?.classList.add('done'); setTimeout(hideLoader, 1000); }, 180); };
+const reveal = () => { if (dead) return; loading = false; const l = $('loader'); if (!l || l.hidden) return; $('pct').textContent = '100%'; l.style.setProperty('--k', 1); setTimeout(() => { const l = $('loader'); if (l) { l.classList.add('done'); l.inert = true; } setTimeout(hideLoader, 1000); }, 180); }; // inert: no focus while it fades
 
 function fail(e) { loading = false; dispose(); hideLoader(); if (root.classList.contains('nogl') && !e) return; root.classList.add('nogl'); root.classList.remove('js'); $('load').textContent = 'The 3D scene could not start in this browser, so here is the plain version.'; throw e || new Error('no 3D'); }
 let scene, renderer, world, THREE, makeWorld, makeProps, grp, makeFigure, makeHilt, makeKit, frame, curl, makeReading, strapTurn;
@@ -169,7 +169,8 @@ function pose(p, now) {
 }
 
 const infos = [...$('plist').children], copies = [...root.querySelectorAll('.copy[data-a]')].map((e) => ({ e, a: +e.dataset.a, b: +e.dataset.b, mid: e.classList.contains('side') }));
-const see = (e, k) => { e.style.visibility = k > 0.01 ? 'visible' : 'hidden'; e.style.opacity = k; };
+// text out of the story is transparent and lets clicks through, but stays in the page for screen readers and the Tab key (see the focusin handler)
+const see = (e, k) => { e.style.opacity = k; e.classList.toggle('shown', k > 0.01); };
 const PART = [['hero', -1], ['about', 0.8], ['experience', 2.6], ['skills', 9.7], ['services', 11.7], ['projects', 13.9], ['contact', 16.5]]; let part, rise = 0; const foot = root.querySelector('footer'); // rise = how far the footer has come up. where each section begins, for the menu
 function text(p, s) {
   for (const { e, a, b, mid } of copies) { const i = ss(a - 0.22, a, p), x = ss(b, b + 0.2, p), y = (1 - i) * 34 - x * 34; see(e, i * (1 - x) * (e.id === 'contact' ? 1 - ss(0.03, 0.4, rise / foot.offsetHeight) : 1)); e.style.transform = mid && innerWidth > 760 && !portrait ? `translateY(calc(-50% + ${y}px))` : y && e.id !== 'projects' ? `translateY(${y}px)` : ''; }
@@ -195,6 +196,14 @@ const drop = (e) => { const g = wheel.grab; if (!g) return; wheel.grab = null; i
 on(drag, 'pointerup', drop); on(drag, 'pointercancel', drop);
 for (const [id, d] of [['prev', -1], ['next', 1]]) on($(id), 'click', () => { wheel.goal = Math.round(wheel.goal ?? wheel.x) + d; });
 on($('stop'), 'click', () => { wheel.stop = !wheel.stop; $('stop').textContent = wheel.stop ? 'Spin' : 'Stop'; });
+// the Tab key moves the story to what it focuses: a project's link turns the ring to that card, any other story text brings its section
+on(root, 'focusin', (e) => {
+  const el = e.target; if (!(el instanceof Element)) return;
+  const card = el.closest('#plist article'), ringPart = card || el.closest('#bar');
+  if (ringPart) { const t = story(p); if (t < 10.8 || t > 11.3) go(SPOT.projects); const i = infos.indexOf(card); if (i >= 0 && i !== front0()) wheel.goal = toCard(i); return; }
+  const c = el.closest('.copy[data-a]'); if (!c || +c.style.opacity > 0.5) return;
+  const id = c.closest('section[id]')?.id; go(id && id in SPOT ? SPOT[id] : (+c.dataset.a + Math.min(+c.dataset.b, END)) / 2);
+});
 for (const [ev, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) on($('plist'), ev, () => { wheel.over = v; });
 
 // ---------- scrolling ----------
@@ -216,7 +225,11 @@ function tick(now) {
   if (!dead) raf = requestAnimationFrame(tick);
 }
 started = true; root.classList.add('js'); track.style.height = `${(END + 1) * 100}svh`; fit(); let ww = innerWidth, wh = innerHeight; on(window, 'resize', () => { const q = p; fit(); force = true; if (innerWidth !== ww || Math.abs(innerHeight - wh) > 160) scrollTo({ top: toY(q), behavior: 'instant' }); ww = innerWidth; wh = innerHeight; }); // stay at the same place in the story
-for (const q of [0, 4.3, 5.5, 12.6, 14.4, 15.9]) { pose(q, 0); world.draw(cam, true); renderer.render(scene, cam); } leaves.forEach((l) => bend(l, 1.5, 1)); renderer.render(scene, cam); // draw each scene once so nothing stalls later
+// draw each scene once so nothing stalls later. It is the slowest part of starting (about 0.9 s on a fast desktop), so the shaders compile in the background where the browser can,
+// and the browser gets a frame between the drawings: the loader's ring keeps turning instead of freezing
+const breathe = () => new Promise((r) => { const t = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 0); }); }); // a frame, or 60 ms in a hidden tab
+pose(0, 0); try { await renderer.compileAsync(scene, cam); } catch { /* compiled on first draw instead */ } if (dead) return dispose;
+for (const q of [0, 4.3, 5.5, 12.6, 14.4, 15.9]) { pose(q, 0); world.draw(cam, true); renderer.render(scene, cam); await breathe(); if (dead) return dispose; } leaves.forEach((l) => bend(l, 1.5, 1)); renderer.render(scene, cam); // draw each scene once so nothing stalls later
 if (location.hash.slice(1) in SPOT) scrollTo({ top: toY(SPOT[location.hash.slice(1)]), behavior: 'instant' });
 loaded('warm'); p = want(); if (root.classList.contains('nogl')) { root.classList.remove('js'); hideLoader(); dispose(); return () => {}; }
 if (process.env.NODE_ENV !== 'production') window.__home = { get p() { return p; }, get t() { return story(p); }, set(q) { held = q; p = q ?? p; force = true; }, story, wheel, THREE, fig, cam, scene, renderer, pose, world, props, man };

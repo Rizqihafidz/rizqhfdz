@@ -2,7 +2,7 @@ import { site } from '@/content/home'
 
 // Plain HTML, so it covers the page from the first paint. Hidden without JavaScript.
 // The scene fills the ring as each part arrives (scene/engine.js). If it never answers, a button offers the plain page.
-const ESCAPE = `setTimeout(function(){var b=document.getElementById('lskip'),l=document.getElementById('loader');if(b&&l){b.hidden=false;b.onclick=function(){var h=document.querySelector('.home');h&&h.classList.add('nogl');l.classList.add('done');l.hidden=true}}},20000);`
+const ESCAPE = `setTimeout(function(){var b=document.getElementById('lskip'),l=document.getElementById('loader');if(b&&l&&!l.hidden&&!l.classList.contains('done')){b.hidden=false;b.onclick=function(){var h=document.querySelector('.home');h&&h.classList.add('nogl');l.classList.add('done');l.hidden=true}}},20000);`
 
 export default function Loader() {
   return (
