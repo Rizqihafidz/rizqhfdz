@@ -187,13 +187,14 @@ for (const [ev, v] of [['pointerenter', true], ['pointerleave', false], ['focusi
 
 // ---------- scrolling ----------
 let p = 0, last = performance.now(), drawn = -1, lastDraw = 0, force = true, held = null, skip = 0;
-const span = () => Math.max(1, $('track').offsetHeight - innerHeight), want = () => clamp(scrollY / span()) * END, toY = (q) => q / END * span();
+const track = $('track'), span = () => Math.max(1, track.offsetHeight - innerHeight), want = () => clamp(scrollY / span()) * END, toY = (q) => q / END * span();
 function go(q) { // near: just scroll. Far: a quick cut to dark, so the whole story does not rush past
   if (Math.abs(q - p) < 2.2) { scrollTo({ top: toY(q), behavior: 'instant' }); return; }
   $('fade').classList.add('on'); setTimeout(() => { if (dead) return; scrollTo({ top: toY(q), behavior: 'instant' }); p = want(); force = true; requestAnimationFrame(() => requestAnimationFrame(() => $('fade')?.classList.remove('on'))); }, 230);
 }
 root.querySelectorAll('a[href^="#"]').forEach((a) => on(a, 'click', (e) => { const k = a.hash.slice(1); if (k in SPOT) { e.preventDefault(); go(SPOT[k]); } }));
 function tick(now) {
+  if (!track.isConnected) { dispose(); return; } // the page left before React's cleanup ran (a route change or a dev reload)
   const dt = Math.min(0.05, (now - last) / 1000), w = held ?? want(); last = now;
   if (reduce.matches) { const t = story(w), r = REST.reduce((m, x) => Math.abs(x - t) < Math.abs(m - t) ? x : m); p = t === r ? w : PATH.filter((q) => q[1] === r).reduce((m, q) => Math.abs(q[0] - w) < Math.abs(m - w) ? q[0] : m, 99); } // only the resting poses
   else { p += (w - p) * (1 - Math.exp(-dt / 0.11)); if (Math.abs(w - p) < 0.0006) p = w; } // a short glide, then exactly the scroll position
@@ -202,7 +203,7 @@ function tick(now) {
   if (!document.hidden && (!still || force || ring || now - lastDraw > 14)) { const s = pose(p, now); if (!still || force) text(p, s); else if (ring) details(s); if (force || s.u < 0.2 || ++skip % 2 === 0) world.draw(cam, s.cam5 < 0.5); renderer.render(scene, cam); drawn = p; lastDraw = now; force = false; }
   if (!dead) raf = requestAnimationFrame(tick);
 }
-started = true; root.classList.add('js'); $('track').style.height = `${(END + 1) * 100}svh`; fit(); let ww = innerWidth, wh = innerHeight; on(window, 'resize', () => { const q = p; fit(); force = true; if (innerWidth !== ww || Math.abs(innerHeight - wh) > 160) scrollTo({ top: toY(q), behavior: 'instant' }); ww = innerWidth; wh = innerHeight; }); // stay at the same place in the story
+started = true; root.classList.add('js'); track.style.height = `${(END + 1) * 100}svh`; fit(); let ww = innerWidth, wh = innerHeight; on(window, 'resize', () => { const q = p; fit(); force = true; if (innerWidth !== ww || Math.abs(innerHeight - wh) > 160) scrollTo({ top: toY(q), behavior: 'instant' }); ww = innerWidth; wh = innerHeight; }); // stay at the same place in the story
 for (const q of [0, 4.3, 5.5, 12.6, 14.4, 15.9]) { pose(q, 0); world.draw(cam, true); renderer.render(scene, cam); } leaves.forEach((l) => bend(l, 1.5, 1)); renderer.render(scene, cam); // draw each scene once so nothing stalls later
 if (location.hash.slice(1) in SPOT) scrollTo({ top: toY(SPOT[location.hash.slice(1)]), behavior: 'instant' });
 loaded('warm'); p = want(); if (root.classList.contains('nogl')) { root.classList.remove('js'); dispose(); return () => {}; }
