@@ -24,12 +24,14 @@ function dispose() {
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, soft = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
 
 // ---------- loading: each finished part moves the ring. The number glides, so it never jumps ----------
+// The loader is React's element, so it is hidden (class done + hidden), never removed: React removes it itself when the page goes.
+const hideLoader = () => { const l = $('loader'); if (l) { l.classList.add('done'); l.hidden = true; } };
 const STEPS = { code: [22, 'Opening the spellbook'], fonts: [8, ''], figure: [40, 'Forging the sword'], hilt: [12, 'Building the model kit'], kit: [8, 'Raising the islands'], warm: [10, 'Lighting the sky'] }; let have = 0, shown = 0, loading = true;
 const loaded = (k) => { if (dead) return; have += STEPS[k][0]; const m = $('lmsg'); if (m && STEPS[k][1]) m.textContent = STEPS[k][1]; $('lbar')?.setAttribute('aria-valuenow', have); }; // the loader may be gone already (the visitor chose the plain page)
-(function ring() { if (dead || !loading || !$('loader')) return; shown += (have - shown) * 0.12 + (shown < have + 6 ? 0.02 : 0); shown = Math.min(shown, 99); $('pct').textContent = Math.floor(shown) + '%'; $('loader').style.setProperty('--k', shown / 100); requestAnimationFrame(ring); })();
-const reveal = () => { if (dead) return; loading = false; const l = $('loader'); if (!l) return; $('pct').textContent = '100%'; l.style.setProperty('--k', 1); setTimeout(() => { $('loader')?.classList.add('done'); setTimeout(() => $('loader')?.remove(), 1000); }, 180); };
+(function ring() { if (dead || !loading || !$('loader') || $('loader').hidden) return; shown += (have - shown) * 0.12 + (shown < have + 6 ? 0.02 : 0); shown = Math.min(shown, 99); $('pct').textContent = Math.floor(shown) + '%'; $('loader').style.setProperty('--k', shown / 100); requestAnimationFrame(ring); })();
+const reveal = () => { if (dead) return; loading = false; const l = $('loader'); if (!l || l.hidden) return; $('pct').textContent = '100%'; l.style.setProperty('--k', 1); setTimeout(() => { $('loader')?.classList.add('done'); setTimeout(hideLoader, 1000); }, 180); };
 
-function fail(e) { loading = false; dispose(); $('loader')?.remove(); if (root.classList.contains('nogl') && !e) return; root.classList.add('nogl'); root.classList.remove('js'); $('load').textContent = 'The 3D scene could not start in this browser, so here is the plain version.'; throw e || new Error('no 3D'); }
+function fail(e) { loading = false; dispose(); hideLoader(); if (root.classList.contains('nogl') && !e) return; root.classList.add('nogl'); root.classList.remove('js'); $('load').textContent = 'The 3D scene could not start in this browser, so here is the plain version.'; throw e || new Error('no 3D'); }
 let scene, renderer, world, THREE, makeWorld, makeProps, grp, makeFigure, makeHilt, makeKit, frame, curl, makeReading, strapTurn;
 try {
   THREE = await import('three'); ({ makeFigure, makeHilt, makeKit, frame, curl } = await import('./figure.js')); ({ makeReading, strapTurn } = await import('./reading.js'));
@@ -93,7 +95,7 @@ const AMOUNTS = ['sr', 'bk', 'sa', 'ar', 'mc', 'ru', 'gp', 'mb', 'fly', 'spk', '
 // ---------- scroll position (in screens) to place in the story ----------
 const PATH = [[0, 0], [0.35, 0], [1.2, 1], [1.95, 1], [3.1, 4], [4.9, 5], [8, 5], [9.5, 6], [10.3, 7], [11.3, 7], [12.1, 8], [13.2, 8], [14, 9], [14.7, 10], [15.1, 10], [15.8, 11], [16.15, 11], [16.85, 12], [17.1, 12]];
 const END = 17.1, PS = 4.9, PN = JOBS.length, STEP = (8 - PS) / PN, RN = PROJECTS.length;
-const SPOT = { hero: 0, about: 1.55, experience: PS + STEP * 0.6, skills: 10.8, services: 12.65, projects: 15.95, contact: END }, REST = [0, 1, 5, 7, 8, 10, 11, 12];
+const SPOT = { hero: 0, about: 1.9, experience: PS + STEP * 0.6, skills: 10.8, services: 12.65, projects: 15.95, contact: END }, REST = [0, 1, 5, 7, 8, 10, 11, 12]; // where the menu's links land. about: after the kit is whole (it snaps together from 1.2 to 1.85)
 const slope = PATH.map((q, i) => { if (!i || i === PATH.length - 1) return 0; const a = (q[1] - PATH[i - 1][1]) / (q[0] - PATH[i - 1][0]), b = (PATH[i + 1][1] - q[1]) / (PATH[i + 1][0] - q[0]); return a * b <= 0 ? 0 : 2 * a * b / (a + b); });
 const story = (p) => { let i = 0; while (i < PATH.length - 2 && p > PATH[i + 1][0]) i++; const [x0, y0] = PATH[i], [x1, y1] = PATH[i + 1], h = x1 - x0, u = clamp((p - x0) / h), a = slope[i] * h, b = slope[i + 1] * h; return y0 + u * (a + u * (3 * (y1 - y0) - 2 * a - b + u * (a + b - 2 * (y1 - y0)))); };
 
@@ -206,7 +208,7 @@ function tick(now) {
 started = true; root.classList.add('js'); track.style.height = `${(END + 1) * 100}svh`; fit(); let ww = innerWidth, wh = innerHeight; on(window, 'resize', () => { const q = p; fit(); force = true; if (innerWidth !== ww || Math.abs(innerHeight - wh) > 160) scrollTo({ top: toY(q), behavior: 'instant' }); ww = innerWidth; wh = innerHeight; }); // stay at the same place in the story
 for (const q of [0, 4.3, 5.5, 12.6, 14.4, 15.9]) { pose(q, 0); world.draw(cam, true); renderer.render(scene, cam); } leaves.forEach((l) => bend(l, 1.5, 1)); renderer.render(scene, cam); // draw each scene once so nothing stalls later
 if (location.hash.slice(1) in SPOT) scrollTo({ top: toY(SPOT[location.hash.slice(1)]), behavior: 'instant' });
-loaded('warm'); p = want(); if (root.classList.contains('nogl')) { root.classList.remove('js'); dispose(); return () => {}; }
+loaded('warm'); p = want(); if (root.classList.contains('nogl')) { root.classList.remove('js'); hideLoader(); dispose(); return () => {}; }
 if (process.env.NODE_ENV !== 'production') window.__home = { get p() { return p; }, get t() { return story(p); }, set(q) { held = q; p = q ?? p; force = true; }, story, wheel, THREE, fig, cam, scene, renderer, pose, world, props, man };
 raf = requestAnimationFrame(tick); requestAnimationFrame(() => requestAnimationFrame(reveal)); // show the scene once its first frame is drawn
 return dispose;

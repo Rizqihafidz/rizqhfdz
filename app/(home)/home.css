@@ -1,5 +1,5 @@
 /* The home page's own look: the plain page that the 3D scene will sit on.
-   Everything is scoped to .home, so the project pages keep their v2 look.
+   Everything is scoped to .home, so the admin and the login keep their own look. The project pages add projects/projects.css.
    VOICE: a quiet adventure. COLOUR: dawn sky, night ink, parchment and gold. TYPE: Grenze Gotisch over Grenze. */
 .home {
   --fg: #fff4de; --ink: #1b2044; --night: #141b3e; --gold: #ffd98a; --rule: #d9b25f; --paper: #f3e4c2; --brown: #2e1a14; --rust: #8a3f1e;
@@ -162,6 +162,7 @@
 .home #lskip { margin-top: 16px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--ink); color: #fff1d0; font: 600 17px var(--serif); cursor: pointer }
 .home #lbar { position: absolute; width: 1px; height: 1px; overflow: hidden }
 .home #loader.done { opacity: 0; visibility: hidden }
+.home #loader[hidden] { display: none }
 .home #loader.done svg { scale: 1.25 }
 html:has(#loader:not(.done)) { overflow: hidden }
 @media (prefers-reduced-motion: reduce) {
