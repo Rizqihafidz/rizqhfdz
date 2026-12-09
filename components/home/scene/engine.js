@@ -128,6 +128,16 @@ function pose(p, now) {
   // which spread is showing, and the page turning between two
   const q = clamp((p - PS) / STEP, 0, PN - 0.0001), pi = Math.floor(q), pf = q - pi, flip = pi < PN - 1 ? clamp((pf - 0.74) / 0.26) : 0, up = ss(0, 0.14, flip) * (1 - ss(0.84, 1, flip));
   const rd = reading(u, t > 5, up), { o, st } = rd, th = PI * (1 - o), k = sample(t); let cam5 = 0;
+  // the hero's idle: breathing, a slow weight shift and a look round. It fades out before the walk starts, and stays still with reduced motion (sec is 0).
+  // The one place the pose depends on time as well as the scroll position (home-page-plan, Limits). The feet stay planted; hips, hands and book move together
+  const idle = sec ? 1 - ss(0, 0.3, p) : 0;
+  if (idle > 0) {
+    const br = Math.sin(sec * 1.45), sw = Math.sin(sec * 0.55), look = 0.16 * Math.sin(sec * 0.37) + 0.06 * Math.sin(sec * 0.91 + 1.3);
+    const dx = 0.01 * sw * idle, dy = (0.0025 * br - 0.003 * Math.abs(sw)) * idle;
+    for (const n of ['hip', 'lh', 'rh', 'bp']) k[n] = [k[n][0] + dx, k[n][1] + dy, k[n][2]];
+    k.sp = [k.sp[0] - 0.015 * br * idle, k.sp[1] + 0.03 * sw * idle, k.sp[2] - 0.02 * sw * idle];
+    k.hd = [k.hd[0] + 0.03 * Math.sin(sec * 0.6 + 2) * idle, k.hd[1] + look * idle, k.hd[2] + 0.02 * sw * idle];
+  }
   if (u > 0) { cam5 = rd.cam; const c = sample(t <= 5 ? 4 + rd.cam : 6 - rd.cam); for (const n of ['cp', 'ct', 'cu2', 'sh']) k[n] = c[n]; k.ru = [0.3 + 0.7 * rd.cam]; } // the camera waits for the hands
   const step = (a, b) => { const x = clamp((t - a) / (b - a)); return Math.sin(PI * x) ** 2; }; man.rotation.y = k.yaw[0]; man.position.z = 0.62 * (step(7.05, 8) + step(8, 8.95)); // steps clear of the stones
   book.quaternion.copy(frame(V(k.by), V(k.bz))); book.position.set(...k.bp); inner.position.set(-W / 2 * (1 - o), 0, -T / 2 * (1 - o)); front.rotation.y = th; front.position.z = T * (1 - o);
