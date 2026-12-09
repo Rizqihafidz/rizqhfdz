@@ -69,6 +69,8 @@ export const projects: Project[] = [
             { label: 'GitHub Repository', url: 'https://github.com/Rizqihafidz/DDAGameResearch', icon: 'code', isPrimary: false },
             { label: 'Publication', url: 'https://j-ptiik.ub.ac.id/index.php/j-ptiik/article/view/15807', icon: 'article', isPrimary: false },
         ],
+        showOnHome: true,
+        homeOrder: 0,
         highlights: [
             'Designed and implemented threshold-based Dynamic Difficulty Adjustment algorithm',
             'Conducted literature studies on previous DDA research',
@@ -132,6 +134,8 @@ export const projects: Project[] = [
             { label: 'Visit Website', url: 'http://localhost:3000', icon: 'web', isPrimary: true },
             { label: 'GitHub Repository', url: 'https://github.com/Rizqihafidz', icon: 'code', isPrimary: false },
         ],
+        showOnHome: true,
+        homeOrder: 1,
         highlights: [
             'Dibangun dengan Next.js 16 dan React 19 menggunakan App Router',
             'Implementasi dark/light mode dengan React Context dan localStorage',

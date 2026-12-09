@@ -18,6 +18,8 @@ interface DbProject {
   metaPlatform: string
   metaStatus: string
   metaStatusColor: string
+  showOnHome: boolean
+  homeOrder: number
   gallery: { src: string; caption: string; order: number }[]
   mechanics: { icon: string | null; title: string; description: string; tech: string; color: string; order: number }[]
   links: { label: string; url: string; icon: string; isPrimary: boolean; order: number }[]
@@ -63,6 +65,8 @@ export function serializeProject(dbProject: DbProject): Project {
         isPrimary: l.isPrimary,
       })),
     highlights: dbProject.highlights,
+    showOnHome: dbProject.showOnHome,
+    homeOrder: dbProject.homeOrder,
   }
 }
 

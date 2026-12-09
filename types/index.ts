@@ -46,6 +46,10 @@ export interface Project {
     techStack: string[]
     links: ProjectLink[]
     highlights: string[]
+
+    // Home page: whether the project is in the ring, and where
+    showOnHome: boolean
+    homeOrder: number
 }
 
 export interface ThemeContextType {
@@ -91,4 +95,6 @@ export interface ProjectFormData {
     githubUrl: string
     hasPublication: boolean
     publicationUrl: string
+    showOnHome: boolean
+    homeOrder: number
 }

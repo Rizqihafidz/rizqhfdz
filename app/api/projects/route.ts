@@ -33,6 +33,8 @@ const projectSchema = z.object({
   githubUrl: z.string(),
   hasPublication: z.boolean().optional(),
   publicationUrl: z.string().optional(),
+  showOnHome: z.boolean().optional(),
+  homeOrder: z.number().int().min(0).max(99).optional(),
   gallery: z.array(gallerySchema),
   mechanics: z.array(mechanicSchema)
 });
@@ -83,6 +85,8 @@ export async function POST(request: Request) {
         metaPlatform: input.metaPlatform,
         metaStatus: input.metaStatus,
         metaStatusColor: input.metaStatusColor,
+        showOnHome: input.showOnHome,
+        homeOrder: input.homeOrder,
         gallery: { create: input.gallery },
         mechanics: { create: input.mechanics },
         links: { create: input.links },

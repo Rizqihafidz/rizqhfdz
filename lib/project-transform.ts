@@ -50,6 +50,8 @@ export function formDataToPrismaInput(data: ProjectFormData) {
     metaPlatform: data.platform,
     metaStatus: data.status,
     metaStatusColor: data.status === 'Published' ? 'green' : 'yellow',
+    showOnHome: data.showOnHome ?? false,
+    homeOrder: data.homeOrder ?? 0,
     gallery: data.gallery.map((g, i) => ({
       src: g.previewUrl,
       caption: g.caption,

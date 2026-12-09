@@ -7,6 +7,7 @@ import { AdminDataProvider } from '@/context/AdminDataContext'
 import { ToastProvider } from '@/components/admin/ui/AdminToast'
 import AdminSidebar from '@/components/admin/layout/AdminSidebar'
 import AdminHeader from '@/components/admin/layout/AdminHeader'
+import IconFont from '@/components/admin/IconFont'
 
 function AdminGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
@@ -43,6 +44,7 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
+      <IconFont />
       <AdminDataProvider>
         <ToastProvider>
           <AdminGuard>{children}</AdminGuard>

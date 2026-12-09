@@ -41,6 +41,8 @@ export default function EditProjectPage() {
     githubUrl: githubLink?.url ?? '',
     hasPublication: !!pubLink,
     publicationUrl: pubLink?.url ?? '',
+    showOnHome: project.showOnHome,
+    homeOrder: project.homeOrder,
   }
 
   return <ProjectForm initialData={initialData} editSlug={project.slug} />
