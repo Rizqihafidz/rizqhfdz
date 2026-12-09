@@ -40,7 +40,7 @@ export function CopyButton({ text, label, aria }: { text: string; label: string;
     return () => clearTimeout(id)
   }, [shown, label])
   return (
-    <button type="button" className="copy" aria-label={aria} onClick={async () => setShown((await toClipboard(text)) ? 'Copied' : text)}>
+    <button type="button" className="copybtn" aria-label={aria} onClick={async () => setShown((await toClipboard(text)) ? 'Copied' : text)}>
       {shown}
     </button>
   )

@@ -167,6 +167,19 @@ export const projects = {
   allHref: '/projects',
   /** shown when no project has "Show on the home page" switched on */
   empty: 'More projects are on their own page.',
+  /** the last card of the 3D ring, which leads to the projects page */
+  rest: {
+    title: 'The rest',
+    tools: 'Every project, in one place',
+    text: 'More projects live on their own page.',
+    sketch: [
+      { d: 'M30 280H310', i: 0 },
+      { d: 'M52 280V96h38v184ZM90 280V126h30v154ZM120 280V80h46v200Z', i: 1, fill: true },
+      { d: 'M178 276 214 104l34 8-36 172Z', i: 4, fill: true },
+      { d: 'M262 280V150h34v130Z', i: 6, fill: true },
+      { d: 'M60 120h22M60 134h22M98 150h14M130 108h26M130 122h26M130 240h26M270 172h18', i: 7 },
+    ] as Stroke[],
+  },
 }
 
 export const contact = {

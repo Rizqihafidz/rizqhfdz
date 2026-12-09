@@ -10,6 +10,8 @@ import Services from '@/components/home/Services'
 import Projects, { type RingProject } from '@/components/home/Projects'
 import Contact from '@/components/home/Contact'
 import Footer from '@/components/home/Footer'
+import Loader from '@/components/home/Loader'
+import Stage from '@/components/home/Stage'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,8 +39,11 @@ async function ringProjects(): Promise<RingProject[]> {
 
 export default async function HomePage() {
   const ring = await ringProjects()
+  const stage = ring.map((p) => ({ title: p.title, tools: p.techStack.slice(0, 3).join(', '), image: p.cardImage }))
   return (
     <>
+      <Loader />
+      <Stage projects={stage} />
       <Header />
       <main>
         <Hero />
@@ -49,6 +54,8 @@ export default async function HomePage() {
         <Projects items={ring} />
         <Contact />
       </main>
+      {/* the length of the scroll story, there from the first paint so the browser can restore the scroll position. Without the scene it has no height */}
+      <div id="track" aria-hidden="true" />
       <Footer />
     </>
   )
