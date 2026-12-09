@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { site, hero } from '@/content/home'
+import { projectImageSrc } from '@/lib/project-images'
 import Header from '@/components/home/Header'
 import Hero from '@/components/home/Hero'
 import About from '@/components/home/About'
@@ -40,9 +41,10 @@ async function ringProjects(): Promise<RingProject[]> {
     const rows = await prisma.project.findMany({
       where: { showOnHome: true },
       orderBy: [{ homeOrder: 'asc' }, { createdAt: 'desc' }],
-      select: { slug: true, title: true, shortDescription: true, cardImage: true, techStack: true },
+      select: { slug: true, title: true, shortDescription: true, cardImage: true, techStack: true, updatedAt: true },
     })
-    return rows
+    // pictures as addresses, not as data inside the page
+    return rows.map(({ updatedAt, ...p }) => ({ ...p, cardImage: projectImageSrc(p.cardImage, p.slug, 'card', updatedAt) }))
   } catch (error) {
     console.error('Home page: could not load projects', error)
     return []

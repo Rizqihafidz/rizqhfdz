@@ -1,7 +1,7 @@
 import { Grenze, Grenze_Gotisch } from 'next/font/google'
 import './home.css'
 
-// The home page has its own look, so it does not use the site's navigation and footer.
+// The public pages' look: the home page and the project pages. The admin and the login keep their own.
 const grenze = Grenze({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
