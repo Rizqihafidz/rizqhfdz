@@ -1,16 +1,8 @@
 import type { NextConfig } from 'next'
 
 const config: NextConfig = {
+    // a self-contained server for the Docker image (see Dockerfile)
     output: 'standalone',
-    images: {
-        remotePatterns: [
-            {
-                protocol: 'https',
-                hostname: 'lh3.googleusercontent.com',
-                pathname: '/**',
-            },
-        ],
-    },
 }
 
 export default config

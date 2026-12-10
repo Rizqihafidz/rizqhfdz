@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { Resend } from 'resend'
-import { escapeHtml, sanitizeEmail } from '@/lib/sanitize'
+import { escapeHtml, sanitizeEmail } from '@/lib/escape'
+import { env } from '@/lib/env'
 import { contactRateLimiter, getIp } from '@/lib/rate-limit'
 
 const contactSchema = z.object({
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
         }
 
         // Initialize Resend client lazily (not at module level) to avoid build-time errors
-        const resend = new Resend(process.env.RESEND_API_KEY)
+        const resend = new Resend(env.RESEND_API_KEY)
 
         // Sanitize input to prevent XSS
         const name = escapeHtml(result.data.name.trim())

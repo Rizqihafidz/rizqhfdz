@@ -26,7 +26,6 @@ class RateLimiter {
     }
 }
 
-export const loginRateLimiter = new RateLimiter(5, 15 * 60 * 1000) // 5 req per 15 min
 export const contactRateLimiter = new RateLimiter(3, 60 * 60 * 1000) // 3 req per hour
 
 export function getIp(request: Request): string {
