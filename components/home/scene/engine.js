@@ -194,9 +194,13 @@ function roll(dt, now) {
   const own = wheel.stop || wheel.over || reduce.matches || now < wheel.wait ? 0 : 0.16 * (1 - 0.65 * Math.cos(2 * PI * wheel.x)); wheel.v += (own - wheel.v) * (1 - Math.exp(-dt / 0.65)); wheel.x += wheel.v * dt;
 }
 on(drag, 'pointerdown', (e) => { if (e.button) return; drag.setPointerCapture(e.pointerId); wheel.grab = { x: e.clientX, t: e.timeStamp, far: 0 }; wheel.goal = null; wheel.v = 0; });
+// which card is under the pointer, or -1
+const pick = (e) => { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2), cam); const h = r.intersectObjects(props.cards.map((c) => c.o))[0]; return h ? props.cards.findIndex((c) => c.o === h.object.parent) : -1; };
+on(drag, 'pointermove', (e) => { if (!wheel.grab && e.pointerType === 'mouse') drag.style.cursor = pick(e) >= 0 ? 'pointer' : ''; });
 on(drag, 'pointermove', (e) => { const g = wheel.grab; if (!g) return; const d = (e.clientX - g.x) / cardPx, dt = Math.max(4, e.timeStamp - g.t) / 1000; g.far += Math.abs(e.clientX - g.x); wheel.x -= d; wheel.v += (clamp(-d / dt, -5, 5) - wheel.v) * 0.35; g.x = e.clientX; g.t = e.timeStamp; });
 const drop = (e) => { const g = wheel.grab; if (!g) return; wheel.grab = null; if (e.timeStamp - g.t > 90) wheel.v = 0;
-  if (e.type === 'pointerup' && g.far < 6) { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2), cam); const h = r.intersectObjects(props.cards.map((c) => c.o))[0]; if (h) wheel.goal = toCard(props.cards.findIndex((c) => c.o === h.object.parent)); } };
+  // a click (not a drag) on the card that faces the visitor opens it through its own link in #plist (a project page, or All projects for the last card); on any other card it turns that card to the front
+  if (e.type === 'pointerup' && g.far < 6) { const i = pick(e); if (i < 0) return; if (i === front0() && Math.abs(wheel.x - Math.round(wheel.x)) < 0.3) infos[i]?.querySelector('a')?.click(); else wheel.goal = toCard(i); } };
 on(drag, 'pointerup', drop); on(drag, 'pointercancel', drop);
 for (const [id, d] of [['prev', -1], ['next', 1]]) on($(id), 'click', () => { wheel.goal = Math.round(wheel.goal ?? wheel.x) + d; });
 on($('stop'), 'click', () => { wheel.stop = !wheel.stop; $('stop').textContent = wheel.stop ? 'Spin' : 'Stop'; });
