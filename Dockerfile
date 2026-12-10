@@ -1,3 +1,6 @@
+# The site as a Docker image for Dokploy. Since M5 there is no database: content and pictures are files in the repo,
+# and the only secret at runtime is RESEND_API_KEY (lib/env.ts), used by the contact form.
+
 # ============================================
 # Stage 1: Base image
 # ============================================
@@ -9,11 +12,7 @@ RUN apk add --no-cache libc6-compat
 # ============================================
 FROM base AS deps
 WORKDIR /app
-
 COPY package.json package-lock.json ./
-COPY prisma ./prisma/
-COPY prisma.config.ts ./
-
 RUN npm ci
 
 # ============================================
@@ -21,11 +20,9 @@ RUN npm ci
 # ============================================
 FROM base AS builder
 WORKDIR /app
-
+ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-
-RUN npx prisma generate
 RUN npm run build
 
 # ============================================
@@ -40,36 +37,15 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-# Copy public assets
+# Public files (models, pictures, CV) and the standalone server
 COPY --from=builder /app/public ./public
-
-# Copy standalone output
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-# Copy Prisma files for runtime migrations
-COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/generated/prisma ./generated/prisma
-COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
-
-# Install Prisma CLI globally + dotenv locally (needed by prisma.config.ts)
-RUN npm install -g prisma@7 && npm install dotenv
-
-# Copy entrypoint script
-COPY --chmod=755 <<'EOF' /app/entrypoint.sh
-#!/bin/sh
-set -e
-echo "Running database migrations..."
-prisma migrate deploy --schema ./prisma/schema.prisma
-echo "Starting Next.js server..."
-exec node server.js
-EOF
 
 USER nextjs
 
 EXPOSE 3000
-
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-ENTRYPOINT ["/app/entrypoint.sh"]
+CMD ["node", "server.js"]

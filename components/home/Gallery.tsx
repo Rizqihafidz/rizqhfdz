@@ -5,6 +5,8 @@ import { useRef, useState } from 'react'
 export interface Shot {
   src: string
   caption: string
+  width?: number
+  height?: number
 }
 
 // A project's screenshots. A click opens one at full size in a <dialog> (Escape and the backdrop close it).
@@ -23,7 +25,7 @@ export default function Gallery({ shots, title }: { shots: Shot[]; title: string
           <li key={i}>
             <figure>
               <button type="button" onClick={() => open(i)} aria-label={`Show full size: ${s.caption || `${title}, picture ${i + 1}`}`}>
-                <img src={s.src} alt="" loading="lazy" decoding="async" />
+                <img src={s.src} width={s.width} height={s.height} alt="" loading="lazy" decoding="async" />
               </button>
               {s.caption && <figcaption>{s.caption}</figcaption>}
             </figure>

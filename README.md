@@ -1,104 +1,50 @@
 # Portfolio Website
 
-A full-stack personal portfolio website with an integrated admin CMS for managing projects and profile content. Built with Next.js 16, React 19, and PostgreSQL.
+The source of [rizqidev.com](https://rizqidev.com): a personal portfolio with a 3D home page, where a model of the owner moves through poses as you scroll, and a page for each project. Built with Next.js 16, React 19, TypeScript and three.js.
 
-## Features
+There is no database and no admin. All content lives in typed files in the repo, so a content change is a commit and a deploy.
 
-- **Public portfolio** — Homepage with hero, about, tech stack, projects, and contact sections
-- **Project showcase** — Detailed project pages with gallery, mechanics breakdown, and metadata
-- **Admin dashboard** — Protected CMS to create, edit, and delete projects and update profile
-- **Contact form** — Email delivery via Resend
-- **Rich text editor** — Tiptap-based editor for project descriptions and bio
-- **On-demand revalidation** — Static pages revalidate only when content changes (no time-based ISR)
-- **Security** — JWT auth, bcrypt password hashing, XSS protection via DOMPurify, Zod input validation
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Framework | Next.js 16 (App Router, Turbopack) |
-| UI | React 19, Tailwind CSS 3 |
-| Database | PostgreSQL via Prisma 7 |
-| Auth | JWT (jsonwebtoken) + bcryptjs |
-| Email | Resend |
-| Editor | Tiptap |
-| Validation | Zod |
-| Language | TypeScript |
-
-## Project Structure
+## Where things are
 
 ```
 app/
-  (site)/           Public pages (home, projects, project detail)
-  (auth)/           Login page
-  admin/            Protected admin dashboard (projects CRUD, profile editor, settings)
-  api/              REST API routes (auth, projects, profile, contact)
-components/         React components (home, admin, project, layout, ui)
-context/            React Context providers (auth, admin data)
-lib/                Utilities (prisma client, auth, sanitize, revalidation)
-prisma/             Database schema, migrations, seed script
-types/              TypeScript type definitions
+  (home)/           The public pages: home, projects, project detail, the 404
+  api/contact/      The contact form's email route (Resend)
+components/home/    The home page sections, the 3D scene (scene/) and the gallery
+content/
+  home.ts           The home page text, the jobs, skills, services, links and the ring's projects
+  projects.ts       Every project: text, facts, links and screenshots
+public/
+  projects/<slug>/  Project screenshots (WebP); the first is the cover
+  cv/               The CV
+  logos/            Employer logos for the book
+  models/           The 3D models
+lib/                Env check, rate limit, HTML escaping
 ```
 
-## Getting Started
+## Run it locally
 
-### Prerequisites
-
-- Node.js 18+
-- PostgreSQL database (local or managed like [Neon](https://neon.tech))
-
-### Setup
-
-1. Clone the repository and install dependencies:
+Needs Node.js 20.9 or newer.
 
 ```bash
-git clone <repo-url>
-cd PortofolioWebsite
-npm install
-```
-
-2. Create `.env` from the example:
-
-```bash
-cp .env.example .env
-```
-
-3. Fill in your environment variables:
-
-```env
-DATABASE_URL="postgresql://user:password@host/database?sslmode=require"
-JWT_SECRET="your-random-64-char-secret"
-ADMIN_EMAIL="admin@example.com"
-ADMIN_PASSWORD="your-admin-password"
-```
-
-4. Run database migrations and seed:
-
-```bash
-npx prisma migrate deploy
-npx prisma db seed
-```
-
-5. Start the development server:
-
-```bash
+npm ci
 npm run dev
 ```
 
-The site runs at `http://localhost:3000`. Admin dashboard at `/admin`.
+The site runs at `http://localhost:3000`. Every page works without settings. Only the contact form needs `RESEND_API_KEY` in `.env` (see `.env.example`).
+
+Check before committing:
+
+```bash
+npx tsc --noEmit
+npm run build
+```
+
+`npm run lint` does not work: `next lint` was removed in Next.js 16.
 
 ## Deployment
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for the full Vercel deployment guide.
-
-Quick summary:
-
-1. Push to GitHub
-2. Import project on [Vercel](https://vercel.com)
-3. Set environment variables (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`)
-4. Deploy
-
-Content updates via the admin dashboard are reflected immediately through on-demand revalidation — no redeploy needed.
+The `Dockerfile` builds a standalone Next.js server. Dokploy builds and runs it on a VPS, and a push to `main` deploys. The only environment variable is `RESEND_API_KEY`.
 
 ## License
 

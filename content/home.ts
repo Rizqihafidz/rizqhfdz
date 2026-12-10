@@ -1,5 +1,5 @@
 // Everything the home page says, in one place. Edit the text here; the page and the 3D scene read it.
-// The projects in the ring are not here: switch on "Show on the home page" for a project in the admin.
+// The projects themselves are in content/projects.ts; projects.ring below picks the ones in the 3D ring.
 // Rules for this file: no invented facts (write TODO(rizqi) instead), and no client names for agency work.
 
 /** One line of a sketch in the book. d = SVG path in a 340 x 360 box, i = when it is drawn (0 first), fill = lightly shaded */
@@ -169,7 +169,9 @@ export const projects = {
   title: 'Selected projects',
   allLabel: 'See all projects',
   allHref: '/projects',
-  /** shown when no project has "Show on the home page" switched on */
+  /** the projects in the 3D ring, in order: slugs from content/projects.ts (owner's choice, 2026-12-09) */
+  ring: ['buanabooks', 'legel-co-law-firm-landing-page', 'endless-runner-dda', 'portfolio-website'],
+  /** shown when the ring list is empty */
   empty: 'More projects are on their own page.',
   /** the last card of the 3D ring, which leads to the projects page */
   rest: {
