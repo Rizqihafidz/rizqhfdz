@@ -268,7 +268,7 @@ export const projects: Project[] = [
       { src: "/projects/portfolio-website/3.webp", caption: "Work experience, printed in the spellbook", width: 1600, height: 900 },
       { src: "/projects/portfolio-website/4.webp", caption: "Skills and education, under the aurora", width: 1600, height: 900 },
       { src: "/projects/portfolio-website/5.webp", caption: "What I can do for you, at the laptop", width: 1600, height: 900 },
-      { src: "/projects/portfolio-website/6.webp", caption: "The ring of project cards around the sword", width: 1600, height: 900 },
+      { src: "/projects/portfolio-website/6.webp", caption: "The ring of project cards, with this site in front", width: 1600, height: 900 },
     ],
     links: [
       {
