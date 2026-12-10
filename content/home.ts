@@ -81,7 +81,7 @@ export const about: { title: string; items: Titled[] } = {
 /** Work experience: one spread of the book per job, newest first. A new job is one more entry */
 export const jobs: Job[] = [
   {
-    title: 'Junior Mobile Developer Intern',
+    title: 'Junior Mobile Developer',
     company: 'Suitmedia',
     what: 'Digital agency in Jakarta',
     when: 'August 2026 to now',
