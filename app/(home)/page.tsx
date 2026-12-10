@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
-import { prisma } from '@/lib/prisma'
-import { site, hero } from '@/content/home'
-import { projectImageSrc } from '@/lib/project-images'
+import { site, hero, projects as text } from '@/content/home'
+import { projectBySlug } from '@/content/projects'
 import Header from '@/components/home/Header'
 import Hero from '@/components/home/Hero'
 import About from '@/components/home/About'
@@ -13,8 +12,6 @@ import Contact from '@/components/home/Contact'
 import Footer from '@/components/home/Footer'
 import Loader from '@/components/home/Loader'
 import Stage from '@/components/home/Stage'
-
-export const dynamic = 'force-dynamic'
 
 // The share card and description come from the root layout; this page adds its address and the facts search engines read about the person
 export const metadata: Metadata = {
@@ -35,24 +32,16 @@ const person = {
   sameAs: [...site.social.map((l) => l.href), site.itch],
 }
 
-// The projects switched on for the home page in the admin. The page still renders if the database is down.
-async function ringProjects(): Promise<RingProject[]> {
-  try {
-    const rows = await prisma.project.findMany({
-      where: { showOnHome: true },
-      orderBy: [{ homeOrder: 'asc' }, { createdAt: 'desc' }],
-      select: { slug: true, title: true, shortDescription: true, cardImage: true, techStack: true, updatedAt: true },
-    })
-    // pictures as addresses, not as data inside the page
-    return rows.map(({ updatedAt, ...p }) => ({ ...p, cardImage: projectImageSrc(p.cardImage, p.slug, 'card', updatedAt) }))
-  } catch (error) {
-    console.error('Home page: could not load projects', error)
-    return []
-  }
+// The ring's projects, in the order content/home.ts lists them
+function ringProjects(): RingProject[] {
+  return text.ring.flatMap((slug) => {
+    const p = projectBySlug(slug)
+    return p ? [{ slug: p.slug, title: p.title, shortDescription: p.summary, cardImage: p.shots[0]?.src ?? '', techStack: p.tools }] : []
+  })
 }
 
-export default async function HomePage() {
-  const ring = await ringProjects()
+export default function HomePage() {
+  const ring = ringProjects()
   const stage = ring.map((p) => ({ title: p.title, tools: p.techStack.slice(0, 3).join(', '), image: p.cardImage }))
   return (
     <>

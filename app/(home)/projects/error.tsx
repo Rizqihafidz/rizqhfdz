@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 
-// When a project page cannot load (for example, the database is down).
+// When a project page fails to render (the pages are built ahead, so this is a last resort).
 export default function ProjectsError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error('Projects page error:', error)
