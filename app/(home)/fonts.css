@@ -1,0 +1,11 @@
+/* The public pages' typefaces, served from public/fonts (Google Fonts files, SIL Open Font License; latin subset, variable weight).
+   Self-hosted on purpose: next/font/google fetches Google's CSS at build time, and on the VPS Google answered with
+   /l/font?kit=…&skey=… addresses that Turbopack cannot parse, which failed the deploy.
+   The family names must stay 'Grenze' and 'Grenze Gotisch': the 3D scene draws its canvas text with them (components/home/scene).
+   The Fallback faces are next/font's metric overrides, so the text does not jump when the real font arrives. */
+@font-face { font-family: 'Grenze'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/fonts/grenze.woff2) format('woff2') }
+@font-face { font-family: 'Grenze'; font-style: italic; font-weight: 100 900; font-display: swap; src: url(/fonts/grenze-italic.woff2) format('woff2') }
+@font-face { font-family: 'Grenze Gotisch'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/fonts/grenze-gotisch.woff2) format('woff2') }
+@font-face { font-family: 'Grenze Fallback'; src: local('Times New Roman'); ascent-override: 125.53%; descent-override: 43.36%; line-gap-override: 0%; size-adjust: 87.63% }
+@font-face { font-family: 'Grenze Gotisch Fallback'; src: local('Arial'); ascent-override: 138.53%; descent-override: 47.85%; line-gap-override: 0%; size-adjust: 79.41% }
+.home { --font-grenze: 'Grenze', 'Grenze Fallback'; --font-gotisch: 'Grenze Gotisch', 'Grenze Gotisch Fallback' }
