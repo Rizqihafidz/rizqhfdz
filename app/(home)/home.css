@@ -43,7 +43,6 @@
 .home .hero h1 { font-size: min(22vw, 13svh, 200px); line-height: .84; font-weight: 700 }
 .home .hero h1 span { display: block }
 .home .hero .role { max-width: 22em; font-size: clamp(20px, 2.1vw, 32px); padding-left: .05em }
-.home .hero .role p { margin: 0 0 .6em; line-height: 1.16; font-weight: 600; text-wrap: pretty }
 
 .home .side, .home .contact { width: min(640px, calc(100% - 40px)); margin: 0 auto; padding: 96px 0 24px }
 .home .side h3 { font-size: 30px; margin: 22px 0 6px }
@@ -191,15 +190,20 @@ html:has(#loader:not(.done)) { overflow: hidden }
 .home.js .projects:not(.shown) #plist, .home.js .projects:not(.shown) #bar > * { pointer-events: none } /* the ring's text and buttons switch clicks back on for themselves: not while the ring is out of view */
 .home.js .veil::before { content: ""; position: absolute; inset: -70px -90px; z-index: -1; background: radial-gradient(closest-side, var(--v, #0a0f2acc), transparent); opacity: .86; pointer-events: none }
 
-/* hero: the name is as big as the space beside the figure (half the screen, minus the figure, whose size follows the height) */
+/* hero: the headline is as big as the space beside the figure (half the screen, minus the figure, whose size follows the height) */
 .home.js .hero { min-height: 0; padding: 0; background: none; display: block }
 .home.js .hero h1 { inset: 0; z-index: 1; color: var(--ink); font-size: min(calc((45vw - 13svh) / 3.5), 25svh); line-height: .8 }
 .home.js .hero h1 span { position: absolute; white-space: nowrap }
 .home.js .hero h1 .a { left: 4vw; top: 17svh }
 .home.js .hero h1 .b { left: 4vw; top: calc(17svh + .84em) }
-.home.js .hero h1 .c { right: 4vw; top: calc(17svh + .84em) }
-/* the subtitle sits under "Hafidz", lined up with its left edge. F = the name's size */
-.home.js .role { --F: min(calc((45vw - 13svh) / 3.5), 25svh); left: auto; right: 4vw; top: calc(17svh + 2.02 * var(--F)); width: max(calc(2.41 * var(--F)), 300px); max-width: none; font-size: clamp(20px, 2.1vw, 36px); color: var(--ink) }
+/* the two right-hand lines share a left edge, set by the wider one ("start to" is about 2.8 times the font size) */
+.home.js .hero h1 .c, .home.js .hero h1 .d { left: calc(96vw - 2.85em) }
+.home.js .hero h1 .c { top: calc(17svh + .84em) }
+.home.js .hero h1 .d { top: calc(17svh + 1.68em) }
+/* the CV button sits under the right-hand lines, on their left edge. F = the headline's size */
+.home.js .role { --F: min(calc((45vw - 13svh) / 3.5), 25svh); left: calc(96vw - 2.85 * var(--F)); right: auto; top: calc(17svh + 2.86 * var(--F)); width: auto; max-width: none; font-size: clamp(20px, 2.1vw, 36px); color: var(--ink) }
+/* short landscape screens (a phone on its side): the width would make the headline taller than the figure, so the height caps it */
+@media (max-height: 500px) and (min-aspect-ratio: 9/10) { .home.js .hero h1 { font-size: min(calc((45vw - 13svh) / 3.5), 15svh) } .home.js .role { --F: min(calc((45vw - 13svh) / 3.5), 15svh); font-size: clamp(15px, 4svh, 20px) } }
 
 .home.js .side { left: 6vw; top: 50%; width: min(470px, 41vw) }
 .home.js .side li { padding: 9px 0; border-top: 1.5px solid #ffffff66 }
@@ -242,11 +246,13 @@ html:has(#loader:not(.done)) { overflow: hidden }
   .home.js #plist p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 16px; line-height: 1.3 }
 }
 @media (max-aspect-ratio: 9/10) {
-  .home.js .hero h1 { font-size: min(22vw, 10.6svh) }
-  .home.js .hero h1 .a { left: 5vw; top: 8.5svh }
-  .home.js .hero h1 .b { left: 5vw; top: calc(8.5svh + .84em) }
-  .home.js .hero h1 .c { left: 5vw; right: auto; top: calc(8.5svh + 1.68em) }
-  .home.js .role { --F: min(22vw, 10.6svh); left: 5vw; right: 5vw; width: auto; top: calc(8.5svh + 2.62 * var(--F)); font-size: clamp(19px, 3.4vw, 30px) }
+  /* upright screens: the headline takes the top part and the figure the rest, at about the same visual weight (the figure's framing is in the scene's fit()) */
+  .home.js .hero h1 { font-size: min(14vw, 7svh) }
+  .home.js .hero h1 .a { left: 6vw; top: 10svh }
+  .home.js .hero h1 .b { left: 6vw; top: calc(10svh + .84em) }
+  .home.js .hero h1 .c { left: 6vw; top: calc(10svh + 1.68em) }
+  .home.js .hero h1 .d { left: 6vw; top: calc(10svh + 2.52em) }
+  .home.js .role { --F: min(14vw, 7svh); left: 6vw; right: 6vw; width: auto; top: calc(10svh + 3.55 * var(--F)); font-size: clamp(17px, 3vw, 26px) }
   .home.js .side { left: 7vw; right: 7vw; width: auto; top: auto; bottom: 40px }
   .home.js .contact { left: 7vw; right: 7vw; width: auto; bottom: 40px }
   .home.js .contact.veil::before { inset: -40px -7vw -40px; background: linear-gradient(transparent, var(--v) 30%); opacity: .6 }
