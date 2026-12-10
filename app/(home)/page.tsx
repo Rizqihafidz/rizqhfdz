@@ -16,7 +16,7 @@ import Stage from '@/components/home/Stage'
 // The share card and description come from the root layout; this page adds its address and the facts search engines read about the person
 export const metadata: Metadata = {
   title: { absolute: `${site.name} | ${site.role}` },
-  description: hero.subtitle,
+  description: hero.description,
   keywords: [site.name, site.mark, site.role],
   alternates: { canonical: '/' },
 }
