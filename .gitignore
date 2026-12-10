@@ -68,10 +68,6 @@ test-results/
 # Vercel
 .vercel
 
-# Prisma
-/generated/prisma/
-prisma/*.db
-prisma/*.db-journal
 
 # Docker
 docker-data/
