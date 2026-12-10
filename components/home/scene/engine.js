@@ -111,7 +111,7 @@ function fit() {
   frames = KEYS.map((k, i) => {
     const o = structuredClone(k);
     if (i === 5) { const n = v3(0, k.bz[1], -k.bz[2]).normalize(), c = v3(single ? W / 2 : 0, k.bp[1], -k.bp[2]); o.ct = c.toArray(); o.cp = c.addScaledVector(n, dist + T / 2).toArray(); o.cu2 = [0, k.by[1], -k.by[2]]; o.sh = [0, 0]; }
-    else if (portrait) { const f = [1.8, 1.45, 1.4, 1.35, 1.6, 1, 1.6, 1.62, 1.55, 1.3, 1.02, 1.32, 1.66][i]; o.cp = o.cp.map((v, j) => k.ct[j] + (v - k.ct[j]) * f); o.sh = [i ? 0 : 0.1, [-0.215, 0.2, 0.1, 0, 0, 0, 0, 0.21, 0.23, 0.05, 0, 0.1, 0.205][i]]; }
+    else if (portrait) { const f = [1.3, 1.45, 1.4, 1.35, 1.6, 1, 1.6, 1.62, 1.55, 1.3, 1.02, 1.32, 1.66][i]; o.cp = o.cp.map((v, j) => k.ct[j] + (v - k.ct[j]) * f); o.sh = [i ? 0 : 0.1, [-0.18, 0.2, 0.1, 0, 0, 0, 0, 0.21, 0.23, 0.05, 0, 0.1, 0.205][i]]; }
     if (i === 11 && !portrait && cam.aspect < 1.45) { o.sh = [0, 0.09]; o.cp = o.cp.map((v, j) => k.ct[j] + (v - k.ct[j]) * 1.16); } // the text goes below the ring
     if (i === 11) { // the ring: as big as fits, with the front card inside the screen
       const D = Math.hypot(o.cp[1] - o.ct[1], o.cp[2] - o.ct[2]), k2 = 2 * tan * cam.aspect * 0.86, s = Math.min(1, k2 * D / (1.36 + k2 * 1.68)); ringAt = [portrait ? 0.72 : 0.79, 0.12, s]; cardPx = (2 * PI * 1.68 * s / RN) / (2 * tan * (D - 1.68 * s)) * h;

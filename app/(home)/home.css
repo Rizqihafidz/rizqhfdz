@@ -43,7 +43,6 @@
 .home .hero h1 { font-size: min(22vw, 13svh, 200px); line-height: .84; font-weight: 700 }
 .home .hero h1 span { display: block }
 .home .hero .role { max-width: 22em; font-size: clamp(20px, 2.1vw, 32px); padding-left: .05em }
-.home .hero h1 .byline { margin-bottom: .9em; font: 600 clamp(15px, 1.15vw, 19px)/1.2 var(--serif); letter-spacing: .08em; text-transform: uppercase }
 
 .home .side, .home .contact { width: min(640px, calc(100% - 40px)); margin: 0 auto; padding: 96px 0 24px }
 .home .side h3 { font-size: 30px; margin: 22px 0 6px }
@@ -201,10 +200,10 @@ html:has(#loader:not(.done)) { overflow: hidden }
 .home.js .hero h1 .c, .home.js .hero h1 .d { left: calc(96vw - 2.85em) }
 .home.js .hero h1 .c { top: calc(17svh + .84em) }
 .home.js .hero h1 .d { top: calc(17svh + 1.68em) }
-/* the name and role, small, just above the first line (its own font size, so its em is small) */
-.home.js .hero h1 .byline { left: 4vw; top: calc(17svh - 2.1em); margin: 0 }
 /* the CV button sits under the right-hand lines, on their left edge. F = the headline's size */
 .home.js .role { --F: min(calc((45vw - 13svh) / 3.5), 25svh); left: calc(96vw - 2.85 * var(--F)); right: auto; top: calc(17svh + 2.86 * var(--F)); width: auto; max-width: none; font-size: clamp(20px, 2.1vw, 36px); color: var(--ink) }
+/* short landscape screens (a phone on its side): the width would make the headline taller than the figure, so the height caps it */
+@media (max-height: 500px) and (min-aspect-ratio: 9/10) { .home.js .hero h1 { font-size: min(calc((45vw - 13svh) / 3.5), 15svh) } .home.js .role { --F: min(calc((45vw - 13svh) / 3.5), 15svh); font-size: clamp(15px, 4svh, 20px) } }
 
 .home.js .side { left: 6vw; top: 50%; width: min(470px, 41vw) }
 .home.js .side li { padding: 9px 0; border-top: 1.5px solid #ffffff66 }
@@ -247,13 +246,13 @@ html:has(#loader:not(.done)) { overflow: hidden }
   .home.js #plist p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 16px; line-height: 1.3 }
 }
 @media (max-aspect-ratio: 9/10) {
-  .home.js .hero h1 { font-size: min(22vw, 10.6svh) }
-  .home.js .hero h1 .a { left: 5vw; top: 11svh }
-  .home.js .hero h1 .b { left: 5vw; top: calc(11svh + .84em) }
-  .home.js .hero h1 .c { left: 5vw; top: calc(11svh + 1.68em) }
-  .home.js .hero h1 .d { left: 5vw; top: calc(11svh + 2.52em) }
-  .home.js .hero h1 .byline { left: 5vw; top: calc(11svh - 2.1em); font-size: min(3.6vw, 19px) } /* one line on any phone width */
-  .home.js .role { --F: min(22vw, 10.6svh); left: 5vw; right: 5vw; width: auto; top: calc(11svh + 3.5 * var(--F)); font-size: clamp(19px, 3.4vw, 30px) }
+  /* upright screens: the headline takes the top part and the figure the rest, at about the same visual weight (the figure's framing is in the scene's fit()) */
+  .home.js .hero h1 { font-size: min(14vw, 7svh) }
+  .home.js .hero h1 .a { left: 6vw; top: 10svh }
+  .home.js .hero h1 .b { left: 6vw; top: calc(10svh + .84em) }
+  .home.js .hero h1 .c { left: 6vw; top: calc(10svh + 1.68em) }
+  .home.js .hero h1 .d { left: 6vw; top: calc(10svh + 2.52em) }
+  .home.js .role { --F: min(14vw, 7svh); left: 6vw; right: 6vw; width: auto; top: calc(10svh + 3.55 * var(--F)); font-size: clamp(17px, 3vw, 26px) }
   .home.js .side { left: 7vw; right: 7vw; width: auto; top: auto; bottom: 40px }
   .home.js .contact { left: 7vw; right: 7vw; width: auto; bottom: 40px }
   .home.js .contact.veil::before { inset: -40px -7vw -40px; background: linear-gradient(transparent, var(--v) 30%); opacity: .6 }
