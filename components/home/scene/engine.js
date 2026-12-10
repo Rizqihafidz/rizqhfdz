@@ -111,7 +111,7 @@ function fit() {
   frames = KEYS.map((k, i) => {
     const o = structuredClone(k);
     if (i === 5) { const n = v3(0, k.bz[1], -k.bz[2]).normalize(), c = v3(single ? W / 2 : 0, k.bp[1], -k.bp[2]); o.ct = c.toArray(); o.cp = c.addScaledVector(n, dist + T / 2).toArray(); o.cu2 = [0, k.by[1], -k.by[2]]; o.sh = [0, 0]; }
-    else if (portrait) { const f = [1.8, 1.45, 1.4, 1.35, 1.6, 1, 1.6, 1.62, 1.55, 1.3, 1.02, 1.32, 1.66][i]; o.cp = o.cp.map((v, j) => k.ct[j] + (v - k.ct[j]) * f); o.sh = [i ? 0 : 0.1, [-0.215, 0.2, 0.1, 0, 0, 0, 0, 0.21, 0.23, 0.05, 0, 0.1, 0.205][i]]; }
+    else if (portrait) { const f = [1.3, 1.45, 1.4, 1.35, 1.6, 1, 1.6, 1.62, 1.55, 1.3, 1.02, 1.32, 1.66][i]; o.cp = o.cp.map((v, j) => k.ct[j] + (v - k.ct[j]) * f); o.sh = [i ? 0 : 0.1, [-0.18, 0.2, 0.1, 0, 0, 0, 0, 0.21, 0.23, 0.05, 0, 0.1, 0.205][i]]; }
     if (i === 11 && !portrait && cam.aspect < 1.45) { o.sh = [0, 0.09]; o.cp = o.cp.map((v, j) => k.ct[j] + (v - k.ct[j]) * 1.16); } // the text goes below the ring
     if (i === 11) { // the ring: as big as fits, with the front card inside the screen
       const D = Math.hypot(o.cp[1] - o.ct[1], o.cp[2] - o.ct[2]), k2 = 2 * tan * cam.aspect * 0.86, s = Math.min(1, k2 * D / (1.36 + k2 * 1.68)); ringAt = [portrait ? 0.72 : 0.79, 0.12, s]; cardPx = (2 * PI * 1.68 * s / RN) / (2 * tan * (D - 1.68 * s)) * h;
@@ -194,9 +194,13 @@ function roll(dt, now) {
   const own = wheel.stop || wheel.over || reduce.matches || now < wheel.wait ? 0 : 0.16 * (1 - 0.65 * Math.cos(2 * PI * wheel.x)); wheel.v += (own - wheel.v) * (1 - Math.exp(-dt / 0.65)); wheel.x += wheel.v * dt;
 }
 on(drag, 'pointerdown', (e) => { if (e.button) return; drag.setPointerCapture(e.pointerId); wheel.grab = { x: e.clientX, t: e.timeStamp, far: 0 }; wheel.goal = null; wheel.v = 0; });
+// which card is under the pointer, or -1
+const pick = (e) => { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2), cam); const h = r.intersectObjects(props.cards.map((c) => c.o))[0]; return h ? props.cards.findIndex((c) => c.o === h.object.parent) : -1; };
+on(drag, 'pointermove', (e) => { if (!wheel.grab && e.pointerType === 'mouse') drag.style.cursor = pick(e) >= 0 ? 'pointer' : ''; });
 on(drag, 'pointermove', (e) => { const g = wheel.grab; if (!g) return; const d = (e.clientX - g.x) / cardPx, dt = Math.max(4, e.timeStamp - g.t) / 1000; g.far += Math.abs(e.clientX - g.x); wheel.x -= d; wheel.v += (clamp(-d / dt, -5, 5) - wheel.v) * 0.35; g.x = e.clientX; g.t = e.timeStamp; });
 const drop = (e) => { const g = wheel.grab; if (!g) return; wheel.grab = null; if (e.timeStamp - g.t > 90) wheel.v = 0;
-  if (e.type === 'pointerup' && g.far < 6) { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2), cam); const h = r.intersectObjects(props.cards.map((c) => c.o))[0]; if (h) wheel.goal = toCard(props.cards.findIndex((c) => c.o === h.object.parent)); } };
+  // a click (not a drag) on the card that faces the visitor opens it through its own link in #plist (a project page, or All projects for the last card); on any other card it turns that card to the front
+  if (e.type === 'pointerup' && g.far < 6) { const i = pick(e); if (i < 0) return; if (i === front0() && Math.abs(wheel.x - Math.round(wheel.x)) < 0.3) infos[i]?.querySelector('a')?.click(); else wheel.goal = toCard(i); } };
 on(drag, 'pointerup', drop); on(drag, 'pointercancel', drop);
 for (const [id, d] of [['prev', -1], ['next', 1]]) on($(id), 'click', () => { wheel.goal = Math.round(wheel.goal ?? wheel.x) + d; });
 on($('stop'), 'click', () => { wheel.stop = !wheel.stop; $('stop').textContent = wheel.stop ? 'Spin' : 'Stop'; });

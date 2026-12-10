@@ -64,9 +64,11 @@ export const sections = [
 ] as const
 
 export const hero = {
-  /** the name, one word per line */
-  name: ['Rizqi', 'Maulana', 'Hafidz'],
-  subtitle: 'I build mobile and web apps, from the first interview to the live release.',
+  /** the big headline, one line each: the first two stand left of the figure, the last two right of it (one column on upright screens).
+   *  The widest line sets the size the layout allows for (about 2.85 times the font size), so keep each line about as short as these. */
+  headline: ['I build', 'apps', 'start to', 'finish'],
+  /** not shown on the page since the headline replaced it: the site's description for search engines and link previews */
+  description: 'I build mobile and web apps, from the first interview to the live release.',
 }
 
 export const about: { title: string; items: Titled[] } = {
